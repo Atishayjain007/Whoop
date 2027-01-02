@@ -3060,7 +3060,7 @@ private extension View {
     /// 36-point label, so a Capsule over the identical 36×36 frame is already that circle.
     @ViewBuilder
     func nativeLiquidGlassSyncButton() -> some View {
-        #if os(iOS)
+        #if os(iOS) && compiler(>=6.2)
         if #available(iOS 26.0, *) {
             self
                 .buttonStyle(.plain)
