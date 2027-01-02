@@ -115,4 +115,9 @@ public struct StrainGauge: View {
                         accent: whoopBlue
                     )
                 )
-                .animation(StrandMotion.fade,
+                            .animation(StrandMotion.fade, value: showsHover)
+        }
+    }
+    }
+}
+#endif
