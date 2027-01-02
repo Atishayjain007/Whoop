@@ -74,7 +74,7 @@ public extension View {
     /// (deployment 13) never type-checks or applies Liquid Glass.
     @ViewBuilder
     func nativeLiquidGlassSearchChrome() -> some View {
-        #if os(iOS)
+        #if os(iOS) && compiler(>=6.2)
         if #available(iOS 26.0, *) {
             self.glassEffect(.regular.interactive(), in: Capsule())
         } else {
@@ -94,7 +94,7 @@ public extension View {
         capsule: Bool = false,
         @ViewBuilder fallback: () -> Fallback
     ) -> some View {
-        #if os(iOS)
+        #if os(iOS) && compiler(>=6.2)
         if #available(iOS 26.0, *) {
             self
                 .buttonStyle(.glass)
@@ -112,7 +112,7 @@ public extension View {
     /// No-op outside iOS 26 so macOS never imports the glass path.
     @ViewBuilder
     func nativeLiquidGlassCircleFinish() -> some View {
-        #if os(iOS)
+        #if os(iOS) && compiler(>=6.2)
         if #available(iOS 26.0, *) {
             self.glassEffect(.regular.interactive(), in: Circle())
         } else {
