@@ -74,3 +74,113 @@ public struct RecoveryRing: View {
                 .stroke(
                     whoopColor,
                     style: StrokeStyle(lineWidth: effectiveLineWidth, lineCap: .round)
+                                    )
+                .rotationEffect(.degrees(-90))
+                .padding(effectiveLineWidth / 2)
+
+            if showsLabel {
+                VStack(spacing: diameter * 0.015) {
+                    Text("\(Int(score.rounded()))%")
+                        .font(.system(size: diameter * 0.25, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+
+                    Text("RECOVERY")
+                        .font(.system(size: max(9, diameter * 0.06), weight: .bold))
+                        .tracking(1.6)
+                        .foregroundStyle(whoopColor)
+
+                    if let supporting, !supporting.isEmpty, diameter >= 160 {
+                        Text(supporting)
+                            .font(.system(size: max(9, diameter * 0.048), weight: .medium))
+                            .foregroundStyle(Color(hex: "#8E8E93"))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, diameter * 0.14)
+                            .padding(.top, 2)
+                            .lineLimit(2)
+                    }
+                }
+            }
+
+            if showsHover, let pt = hoverPoint {
+                PositionedTooltip(
+                    anchor: pt,
+                    container: CGSize(width: diameter, height: diameter),
+                    tooltip: ChartTooltip(
+                        value: valueFormat(score),
+                        label: stateWord,
+                        accent: whoopColor
+                    )
+                )
+                .animation(StrandMotion.fade, value: hoverPoint == nil)
+            }
+        }
+        .frame(width: diameter, height: diameter)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(valueFormat(score)))
+        .accessibilityValue(Text(stateWord))
+        .contentShape(Rectangle())
+        .onContinuousHover(coordinateSpace: .local) { phase in
+            guard showsHover else { return }
+            switch phase {
+            case .active(let location): hoverPoint = location
+            case .ended: hoverPoint = nil
+            }
+        }
+        .onAppear {
+            withAnimation(StrandMotion.drawIn(reduced: reduceMotion)) {
+                animatedFraction = fraction
+            }
+        }
+        .onChangeCompat(of: score) { _ in
+            withAnimation(StrandMotion.drawIn(reduced: reduceMotion)) {
+                animatedFraction = fraction
+            }
+        }
+    }
+}
+#endif
+
+// MARK: - Arc Shape (kept intact for BevelGauge / BrandMark)
+
+public struct RecoveryArc: Shape {
+    public var startAngle: Angle
+    public var spanDegrees: Double
+    public var fraction: Double
+    public var lineWidth: CGFloat
+
+    public var animatableData: Double {
+        get { fraction }
+        set { fraction = newValue }
+    }
+
+    public func path(in rect: CGRect) -> Path {
+        let radius = (min(rect.width, rect.height) - lineWidth) / 2
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let end = Angle.degrees(startAngle.degrees + spanDegrees * min(max(fraction, 0), 1))
+        var path = Path()
+        path.addArc(
+            center: center,
+            radius: radius,
+            startAngle: startAngle,
+            endAngle: end,
+            clockwise: false
+        )
+        return path
+    }
+}
+
+#if DEBUG && !os(watchOS)
+#Preview("RecoveryRing — WHOOP style") {
+    HStack(spacing: 24) {
+        RecoveryRing(score: 28, diameter: 140)
+        RecoveryRing(score: 58, diameter: 140)
+        RecoveryRing(score: 84, diameter: 140)
+    }
+    .padding(32)
+    .background(Color.black)
+    .preferredColorScheme(.dark)
+}
+#endif
