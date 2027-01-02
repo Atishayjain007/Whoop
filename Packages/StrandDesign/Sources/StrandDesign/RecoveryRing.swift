@@ -73,4 +73,4 @@ public struct RecoveryRing: View {
                 .trim(from: 0, to: CGFloat(animatedFraction))
                 .stroke(
                     whoopColor,
-                    style: StrokeStyle(lineWidth: effectiveLineWidth
+                    style: StrokeStyle(lineWidth: effectiveLineWidth, lineCap: .round)
